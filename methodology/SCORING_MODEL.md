@@ -65,3 +65,85 @@ For an actual recommendation:
 
 Baseline scores must not be presented as benchmark results. They are reviewable engineering judgments based on the documented strengths, limitations, and source material as of the record's verification date.
 
+## Candidate stack score
+
+The recommendation engine scores a complete candidate stack, not only an isolated language or framework.
+
+```text
+candidate_score = constraint_gate × (
+  0.60 × dimension_fit
+  + 0.15 × team_fit
+  + 0.10 × delivery_fit
+  + 0.10 × stack_compatibility
+  + 0.05 × evidence_confidence
+)
+```
+
+All component values are normalized to 0–100.
+
+### Constraint gate
+
+- `1.0`: no hard constraint is violated.
+- `0.75`: a material requirement is unresolved and must be confirmed.
+- `0.0`: the candidate violates a non-negotiable requirement and is reported as excluded.
+
+Hard constraints include required platform support, prohibited licenses, data residency, unsupported compliance requirements, mandatory runtime compatibility, and absolute budget or latency ceilings.
+
+### Dimension fit — 60%
+
+The ten technology dimensions remain the canonical technical vocabulary. Question answers create scenario weights totaling 100%. The weighted score is calculated for every technology in the stack and combined using role weights.
+
+Default role weights for a web application are:
+
+| Stack role | Weight |
+|---|---:|
+| Language and runtime | 20% |
+| Application framework | 20% |
+| Primary database | 20% |
+| Infrastructure and deployment | 15% |
+| Security and identity | 10% |
+| Observability | 5% |
+| Testing and delivery | 10% |
+
+Role weights change with product type. A data platform, embedded system, mobile application, or AI workload must not reuse web-application role weights blindly.
+
+### Team fit — 15%
+
+Team fit uses current skills, hiring availability, learning time, maintainability, ownership, and on-call capability. Existing expertise is an advantage, not an automatic winner.
+
+### Delivery fit — 10%
+
+Delivery fit covers deadline, prototype versus long-lived system, migration effort, integration effort, and the cost of reaching production safely.
+
+### Stack compatibility — 10%
+
+Compatibility is calculated from relationships among the language, framework, database, cloud, deployment, security, observability, and testing tools. Individually strong technologies can form a weak stack when their integration is immature or unusually complex.
+
+### Evidence confidence — 5%
+
+Confidence reflects evidence coverage, freshness, source quality, and reviewer status. Missing evidence lowers confidence; it must never be replaced by confident wording.
+
+## Recommendation tracks
+
+Every scenario produces two independently scored tracks:
+
+1. **Preferred track** — starts with the technology selected by the user and finds the strongest compatible configuration around it.
+2. **Best-fit alternative** — searches the eligible candidate set without forcing the user's initial preference.
+
+If both tracks resolve to the same stack, EIP reports one recommendation and explains why the preference is also the best fit. If they differ, EIP presents both with the same scoring model and leaves the final choice to the user.
+
+## Decision output contract
+
+Each track reports:
+
+- complete proposed stack;
+- total score and component breakdown;
+- confidence and evidence freshness;
+- requirements satisfied and missed;
+- hard constraints and warnings;
+- team, delivery, operations, and cost impact;
+- risks and mitigations;
+- rejected alternatives and reasons;
+- unanswered questions most likely to change the result.
+
+The engine may recommend, warn, or exclude. It must not silently replace the user's choice or claim that one technology is universally best.
